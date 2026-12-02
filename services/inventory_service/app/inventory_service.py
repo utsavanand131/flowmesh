@@ -1,15 +1,43 @@
 import os
+from uuid import uuid4
 
 from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from models import Inventory, InventoryReservation
+from models import (
+    Inventory,
+    InventoryReservation,
+    InventoryStockMovement,
+)
 
 LOW_STOCK_THRESHOLD = int(os.getenv("LOW_STOCK_THRESHOLD", "10"))
 
 
 class InventoryManager:
+
+    def _record_stock_movement(
+        self,
+        db: Session,
+        product_id: str,
+        movement_type: str,
+        quantity_change: int,
+        previous_quantity: int,
+        new_quantity: int,
+    ):
+        """Add stock movement history to the current transaction."""
+
+        movement = InventoryStockMovement(
+            movement_id=str(uuid4()),
+            product_id=product_id,
+            movement_type=movement_type,
+            quantity_change=quantity_change,
+            previous_quantity=previous_quantity,
+            new_quantity=new_quantity,
+        )
+
+        # Keep movement insertion separate from existing db.add() calls.
+        db.add_all([movement])
 
     def add_inventory_item(
         self,
@@ -38,6 +66,16 @@ class InventoryManager:
 
         try:
             db.add(inventory)
+
+            self._record_stock_movement(
+                db=db,
+                product_id=product_id,
+                movement_type="ADDED",
+                quantity_change=quantity,
+                previous_quantity=0,
+                new_quantity=quantity,
+            )
+
             db.commit()
             db.refresh(inventory)
 
@@ -86,9 +124,22 @@ class InventoryManager:
                 db.rollback()
                 raise ValueError("Insufficient stock for this adjustment")
 
-            db.commit()
-
+            # Refresh the existing ORM object to obtain the new quantity.
             db.refresh(inventory)
+
+            new_quantity = inventory.quantity
+            previous_quantity = new_quantity - adjustment
+
+            self._record_stock_movement(
+                db=db,
+                product_id=product_id,
+                movement_type="ADJUSTED",
+                quantity_change=adjustment,
+                previous_quantity=previous_quantity,
+                new_quantity=new_quantity,
+            )
+
+            db.commit()
 
         except ValueError:
             raise
@@ -163,7 +214,6 @@ class InventoryManager:
         if quantity <= 0:
             raise ValueError("Quantity must be greater than zero")
 
-        # Check whether this reservation already exists.
         existing = db.get(
             InventoryReservation,
             reservation_id,
@@ -186,8 +236,6 @@ class InventoryManager:
                 "reserved": existing.status == "RESERVED",
             }
 
-        # Create the reservation record inside the same
-        # transaction as the stock deduction.
         reservation = InventoryReservation(
             reservation_id=reservation_id,
             product_id=product_id,
@@ -198,8 +246,7 @@ class InventoryManager:
         try:
             db.add(reservation)
 
-            # Flush first so concurrent requests using the
-            # same reservation ID are protected by the PK.
+            # Flush protects against concurrent duplicate reservation IDs.
             db.flush()
 
             statement = (
@@ -231,11 +278,28 @@ class InventoryManager:
                     "reserved": False,
                 }
 
+            # Retrieve the updated quantity inside this transaction.
+            inventory = db.get(
+                Inventory,
+                product_id,
+            )
+
+            new_quantity = inventory.quantity
+            previous_quantity = new_quantity + quantity
+
+            self._record_stock_movement(
+                db=db,
+                product_id=product_id,
+                movement_type="RESERVED",
+                quantity_change=-quantity,
+                previous_quantity=previous_quantity,
+                new_quantity=new_quantity,
+            )
+
             db.commit()
 
         except IntegrityError:
-            # Another request may have created this
-            # reservation ID concurrently.
+            # Another request may have created this reservation ID.
             db.rollback()
 
             existing = db.get(
@@ -262,10 +326,9 @@ class InventoryManager:
                 "reserved": existing.status == "RESERVED",
             }
 
-        inventory = db.get(
-            Inventory,
-            product_id,
-        )
+        except Exception:
+            db.rollback()
+            raise
 
         return {
             "product_id": product_id,
@@ -301,7 +364,7 @@ class InventoryManager:
         if reservation.product_id != product_id or reservation.quantity != quantity:
             raise ValueError("Reservation details do not match")
 
-        # A repeated release must never add stock again.
+        # Repeated releases must never restore stock twice.
         if reservation.status == "RELEASED":
             inventory = db.get(
                 Inventory,
@@ -316,9 +379,6 @@ class InventoryManager:
                 "released": True,
             }
 
-        # Atomically claim the release operation.
-        # Only one concurrent request can change RESERVED
-        # to RELEASED.
         reservation_update = (
             update(InventoryReservation)
             .where(
@@ -330,70 +390,86 @@ class InventoryManager:
             )
         )
 
-        reservation_result = db.execute(reservation_update)
+        try:
+            reservation_result = db.execute(reservation_update)
 
-        if reservation_result.rowcount == 0:
-            db.rollback()
+            if reservation_result.rowcount == 0:
+                db.rollback()
 
-            existing = db.get(
-                InventoryReservation,
-                reservation_id,
-            )
-
-            if (
-                existing is not None
-                and existing.product_id == product_id
-                and existing.quantity == quantity
-                and existing.status == "RELEASED"
-            ):
-                inventory = db.get(
-                    Inventory,
-                    product_id,
+                existing = db.get(
+                    InventoryReservation,
+                    reservation_id,
                 )
+
+                if (
+                    existing is not None
+                    and existing.product_id == product_id
+                    and existing.quantity == quantity
+                    and existing.status == "RELEASED"
+                ):
+                    inventory = db.get(
+                        Inventory,
+                        product_id,
+                    )
+
+                    return {
+                        "product_id": product_id,
+                        "remaining_quantity": (
+                            inventory.quantity if inventory is not None else 0
+                        ),
+                        "released": True,
+                    }
 
                 return {
                     "product_id": product_id,
-                    "remaining_quantity": (
-                        inventory.quantity if inventory is not None else 0
-                    ),
-                    "released": True,
+                    "remaining_quantity": 0,
+                    "released": False,
                 }
 
-            return {
-                "product_id": product_id,
-                "remaining_quantity": 0,
-                "released": False,
-            }
-
-        # Restore stock in the same transaction as the
-        # reservation status change.
-        inventory_update = (
-            update(Inventory)
-            .where(
-                Inventory.product_id == product_id,
+            inventory_update = (
+                update(Inventory)
+                .where(
+                    Inventory.product_id == product_id,
+                )
+                .values(
+                    quantity=Inventory.quantity + quantity,
+                )
             )
-            .values(
-                quantity=Inventory.quantity + quantity,
+
+            inventory_result = db.execute(inventory_update)
+
+            if inventory_result.rowcount == 0:
+                db.rollback()
+
+                return {
+                    "product_id": product_id,
+                    "remaining_quantity": 0,
+                    "released": False,
+                }
+
+            # Read the updated quantity before committing the transaction.
+            inventory = db.get(
+                Inventory,
+                product_id,
             )
-        )
 
-        inventory_result = db.execute(inventory_update)
+            new_quantity = inventory.quantity
+            previous_quantity = new_quantity - quantity
 
-        if inventory_result.rowcount == 0:
+            self._record_stock_movement(
+                db=db,
+                product_id=product_id,
+                movement_type="RELEASED",
+                quantity_change=quantity,
+                previous_quantity=previous_quantity,
+                new_quantity=new_quantity,
+            )
+
+            db.commit()
+
+        except Exception:
             db.rollback()
-
-            return {
-                "product_id": product_id,
-                "remaining_quantity": 0,
-                "released": False,
-            }
-
-        db.commit()
-
-        inventory = db.get(
-            Inventory,
-            product_id,
-        )
+            raise
 
         return {
             "product_id": product_id,
