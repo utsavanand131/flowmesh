@@ -11,6 +11,10 @@ service InventoryService {
 
   rpc AddInventoryItem(AddInventoryItemRequest) returns (AddInventoryItemResponse);
   rpc AdjustStock(AdjustStockRequest) returns (AdjustStockResponse);
+
+  // Inventory analytics
+  rpc GetInventoryAnalytics(GetInventoryAnalyticsRequest)
+      returns (GetInventoryAnalyticsResponse);
 }
 
 message CheckStockRequest {
@@ -82,4 +86,44 @@ message AdjustStockRequest {
 message AdjustStockResponse {
   string product_id = 1;
   int32 quantity = 2;
+}
+
+// -------------------------
+// Inventory Analytics
+// -------------------------
+
+message GetInventoryAnalyticsRequest {
+  // Supported periods: 7, 14, or 30 days.
+  // Defaults to 7 days when zero.
+  int32 days = 1;
+}
+
+message GetInventoryAnalyticsResponse {
+  // Current inventory overview
+  int32 total_items = 1;
+  int64 total_quantity = 2;
+  int32 low_stock_items = 3;
+  int32 out_of_stock_items = 4;
+  int32 low_stock_threshold = 5;
+
+  // Stock movement totals during the selected period
+  int64 stock_added = 6;
+  int64 stock_adjusted = 7;
+  int64 stock_reserved = 8;
+  int64 stock_released = 9;
+  int32 total_movements = 10;
+
+  // Daily stock movement trends
+  repeated DailyInventoryMovement daily_movements = 11;
+}
+
+message DailyInventoryMovement {
+  string date = 1;
+
+  int64 added_quantity = 2;
+  int64 adjusted_quantity = 3;
+  int64 reserved_quantity = 4;
+  int64 released_quantity = 5;
+
+  int32 movement_count = 6;
 }

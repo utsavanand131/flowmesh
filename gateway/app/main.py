@@ -1303,6 +1303,88 @@ def get_delivery_analytics(
 
 
 # -------------------------------------------------------------------
+# Admin inventory analytics
+# -------------------------------------------------------------------
+
+
+@app.get("/admin/inventory/analytics")
+def get_inventory_analytics(
+    days: int = Query(
+        default=7,
+        description="Analytics period: 7, 14, or 30 days",
+    ),
+    current_user=Depends(require_admin_user),
+):
+    if days not in (7, 14, 30):
+        raise HTTPException(
+            status_code=400,
+            detail="Analytics period must be 7, 14, or 30 days",
+        )
+
+    channel = grpc.insecure_channel("localhost:50052")
+    stub = inventory_pb2_grpc.InventoryServiceStub(channel)
+
+    try:
+        response = stub.GetInventoryAnalytics(
+            inventory_pb2.GetInventoryAnalyticsRequest(
+                days=days,
+            )
+        )
+
+        return {
+            "days": days,
+            "total_items": response.total_items,
+            "total_quantity": response.total_quantity,
+            "low_stock_items": response.low_stock_items,
+            "out_of_stock_items": response.out_of_stock_items,
+            "low_stock_threshold": response.low_stock_threshold,
+            "stock_added": response.stock_added,
+            "stock_adjusted": response.stock_adjusted,
+            "stock_reserved": response.stock_reserved,
+            "stock_released": response.stock_released,
+            "total_movements": response.total_movements,
+            "daily_movements": [
+                {
+                    "date": movement.date,
+                    "added_quantity": movement.added_quantity,
+                    "adjusted_quantity": movement.adjusted_quantity,
+                    "reserved_quantity": movement.reserved_quantity,
+                    "released_quantity": movement.released_quantity,
+                    "movement_count": movement.movement_count,
+                }
+                for movement in response.daily_movements
+            ],
+        }
+
+    except grpc.RpcError as error:
+        print(
+            "Inventory analytics gRPC error:",
+            error.code(),
+            error.details(),
+        )
+
+        if error.code() == grpc.StatusCode.UNAVAILABLE:
+            raise HTTPException(
+                status_code=503,
+                detail="Inventory service unavailable",
+            )
+
+        if error.code() == grpc.StatusCode.INVALID_ARGUMENT:
+            raise HTTPException(
+                status_code=400,
+                detail=error.details(),
+            )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to retrieve inventory analytics",
+        )
+
+    finally:
+        channel.close()
+
+
+# -------------------------------------------------------------------
 # List inventory
 # -------------------------------------------------------------------
 
