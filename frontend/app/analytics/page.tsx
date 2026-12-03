@@ -62,12 +62,36 @@ interface DeliveryAnalyticsResponse {
   average_turnaround_hours: number;
   daily_analytics: DailyDeliveryAnalytics[];
 }
+interface DailyInventoryMovement {
+  date: string;
+  added_quantity: number;
+  adjusted_quantity: number;
+  reserved_quantity: number;
+  released_quantity: number;
+  movement_count: number;
+}
+
+interface InventoryAnalyticsResponse {
+  days: number;
+  total_items: number;
+  total_quantity: number;
+  low_stock_items: number;
+  out_of_stock_items: number;
+  low_stock_threshold: number;
+  stock_added: number;
+  stock_adjusted: number;
+  stock_reserved: number;
+  stock_released: number;
+  total_movements: number;
+  daily_movements: DailyInventoryMovement[];
+}
 
 interface DashboardErrors {
   overview?: string;
   periodOverview?: string;
   trends?: string;
   deliveryAnalytics?: string;
+  inventoryAnalytics?: string;
 }
 
 async function apiRequest<T>(path: string, signal: AbortSignal): Promise<T> {
@@ -188,6 +212,8 @@ export default function AnalyticsPage() {
   const [trends, setTrends] = useState<DailyOrderTrend[]>([]);
   const [deliveryAnalytics, setDeliveryAnalytics] =
     useState<DeliveryAnalyticsResponse | null>(null);
+  const [inventoryAnalytics, setInventoryAnalytics] =
+    useState<InventoryAnalyticsResponse | null>(null);
   const [dateRange, setDateRange] = useState<DateRange>(7);
 
   const [errors, setErrors] = useState<DashboardErrors>({});
@@ -218,6 +244,10 @@ export default function AnalyticsPage() {
         ),
         apiRequest<DeliveryAnalyticsResponse>(
           `/admin/deliveries/analytics?days=${dateRange}`,
+          controller.signal,
+        ),
+        apiRequest<InventoryAnalyticsResponse>(
+          `/admin/inventory/analytics?days=${dateRange}`,
           controller.signal,
         ),
       ]);
@@ -260,6 +290,14 @@ export default function AnalyticsPage() {
           results[3].reason instanceof Error
             ? results[3].reason.message
             : "Unable to load delivery analytics.";
+      }
+      if (results[4].status === "fulfilled") {
+        setInventoryAnalytics(results[4].value);
+      } else {
+        nextErrors.inventoryAnalytics =
+          results[4].reason instanceof Error
+            ? results[4].reason.message
+            : "Unable to load inventory analytics.";
       }
 
       setErrors(nextErrors);
@@ -904,6 +942,280 @@ export default function AnalyticsPage() {
               ) : (
                 <div className="rounded-xl border border-border bg-surface p-6 text-sm text-muted-foreground">
                   Delivery analytics are currently unavailable.
+                </div>
+              )}
+            </section>
+
+            {/* Inventory analytics */}
+            <section className="mb-9">
+              <div className="mb-5">
+                <h2 className="text-lg font-semibold text-foreground">
+                  Inventory analytics
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Monitor current stock levels and track inventory movements
+                  over the last {dateRange} days.
+                </p>
+              </div>
+
+              <ErrorMessage message={errors.inventoryAnalytics} />
+
+              {loading && !inventoryAnalytics ? (
+                <LoadingState />
+              ) : inventoryAnalytics ? (
+                <>
+                  {/* Inventory overview */}
+                  <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <StatCard
+                      label="Total products"
+                      value={inventoryAnalytics.total_items}
+                      description="Products tracked in inventory"
+                      icon="▤"
+                      accent
+                    />
+
+                    <StatCard
+                      label="Total stock quantity"
+                      value={inventoryAnalytics.total_quantity}
+                      description="Current units across all products"
+                      icon="▦"
+                    />
+
+                    <StatCard
+                      label="Low-stock products"
+                      value={inventoryAnalytics.low_stock_items}
+                      description={`Stock above zero and at or below ${inventoryAnalytics.low_stock_threshold} units`}
+                      icon="⚠"
+                    />
+
+                    <StatCard
+                      label="Out of stock"
+                      value={inventoryAnalytics.out_of_stock_items}
+                      description="Products with zero available stock"
+                      icon="!"
+                    />
+                  </div>
+
+                  {/* Stock movement overview */}
+                  <div className="mb-5">
+                    <h3 className="mb-4 text-base font-semibold text-foreground">
+                      Stock movement overview
+                    </h3>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                      <StatCard
+                        label="Stock added"
+                        value={inventoryAnalytics.stock_added}
+                        description={`Added in the last ${dateRange} days`}
+                        icon="+"
+                        accent
+                      />
+
+                      <StatCard
+                        label="Stock adjusted"
+                        value={inventoryAnalytics.stock_adjusted}
+                        description="Total adjustment quantity"
+                        icon="↕"
+                      />
+
+                      <StatCard
+                        label="Stock reserved"
+                        value={inventoryAnalytics.stock_reserved}
+                        description="Units reserved"
+                        icon="◷"
+                      />
+
+                      <StatCard
+                        label="Stock released"
+                        value={inventoryAnalytics.stock_released}
+                        description="Units released from reservations"
+                        icon="↗"
+                      />
+
+                      <StatCard
+                        label="Total movements"
+                        value={inventoryAnalytics.total_movements}
+                        description="Recorded stock movement events"
+                        icon="⇄"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Daily stock movements */}
+                  <div className="rounded-xl border border-border bg-surface p-4 sm:p-6">
+                    {inventoryAnalytics.daily_movements.length === 0 ? (
+                      <div className="flex min-h-[320px] items-center justify-center text-center">
+                        <div>
+                          <p className="font-medium text-foreground">
+                            No inventory movement data available
+                          </p>
+                          <p className="mt-2 text-sm text-muted-foreground">
+                            Stock movement activity will appear here when
+                            available.
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="mb-5">
+                          <p className="text-sm font-medium text-foreground">
+                            Daily stock movements
+                          </p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            Daily quantities added, adjusted, reserved, and
+                            released.
+                          </p>
+                        </div>
+
+                        <div className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
+                          <span className="inline-flex items-center gap-2">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#6ba6a0]" />
+                            Added
+                          </span>
+
+                          <span className="inline-flex items-center gap-2">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#8b9bd7]" />
+                            Adjusted
+                          </span>
+
+                          <span className="inline-flex items-center gap-2">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#d6a85f]" />
+                            Reserved
+                          </span>
+
+                          <span className="inline-flex items-center gap-2">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#c58bb5]" />
+                            Released
+                          </span>
+                        </div>
+
+                        <div className="h-[340px] w-full">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <LineChart
+                              data={inventoryAnalytics.daily_movements}
+                              margin={{
+                                top: 10,
+                                right: 12,
+                                left: -18,
+                                bottom: 5,
+                              }}
+                            >
+                              <CartesianGrid
+                                stroke="#292e34"
+                                strokeDasharray="4 4"
+                                vertical={false}
+                              />
+
+                              <XAxis
+                                dataKey="date"
+                                tickFormatter={(value) =>
+                                  formatDateLabel(String(value))
+                                }
+                                tick={{ fill: "#858d97", fontSize: 11 }}
+                                axisLine={{ stroke: "#292e34" }}
+                                tickLine={false}
+                                minTickGap={20}
+                              />
+
+                              <YAxis
+                                allowDecimals={false}
+                                tick={{ fill: "#858d97", fontSize: 11 }}
+                                axisLine={false}
+                                tickLine={false}
+                                width={45}
+                              />
+
+                              <Tooltip
+                                contentStyle={{
+                                  backgroundColor: "#171a1e",
+                                  border: "1px solid #292e34",
+                                  borderRadius: "10px",
+                                  color: "#e6e8eb",
+                                  fontSize: "12px",
+                                }}
+                                labelStyle={{
+                                  color: "#a5acb5",
+                                  marginBottom: "4px",
+                                }}
+                                formatter={(value, name) => [
+                                  Number(value).toLocaleString(),
+                                  String(name),
+                                ]}
+                                labelFormatter={(label) =>
+                                  formatDateLabel(String(label), true)
+                                }
+                                cursor={{
+                                  stroke: "#6ba6a0",
+                                  strokeDasharray: "4 4",
+                                }}
+                              />
+
+                              <Line
+                                type="monotone"
+                                dataKey="added_quantity"
+                                name="Added"
+                                stroke="#6ba6a0"
+                                strokeWidth={2.5}
+                                dot={false}
+                                activeDot={{ r: 6 }}
+                              />
+
+                              <Line
+                                type="monotone"
+                                dataKey="adjusted_quantity"
+                                name="Adjusted"
+                                stroke="#8b9bd7"
+                                strokeWidth={2.5}
+                                dot={false}
+                                activeDot={{ r: 6 }}
+                              />
+
+                              <Line
+                                type="monotone"
+                                dataKey="reserved_quantity"
+                                name="Reserved"
+                                stroke="#d6a85f"
+                                strokeWidth={2.5}
+                                dot={false}
+                                activeDot={{ r: 6 }}
+                              />
+
+                              <Line
+                                type="monotone"
+                                dataKey="released_quantity"
+                                name="Released"
+                                stroke="#c58bb5"
+                                strokeWidth={2.5}
+                                dot={false}
+                                activeDot={{ r: 6 }}
+                              />
+                            </LineChart>
+                          </ResponsiveContainer>
+                        </div>
+
+                        <div className="mt-5 space-y-2 border-t border-border pt-4 text-xs leading-5 text-muted-foreground">
+                          <p>
+                            Low-stock threshold:{" "}
+                            {inventoryAnalytics.low_stock_threshold} units. This
+                            threshold is configurable in the inventory service.
+                          </p>
+                          <p>
+                            Historical movement tracking begins when stock
+                            movement recording was introduced. Earlier inventory
+                            activity is not reconstructed.
+                          </p>
+                          <p>
+                            Adjusted quantities represent total adjustment
+                            magnitude, not net stock increase or decrease.
+                          </p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-xl border border-border bg-surface p-6 text-sm text-muted-foreground">
+                  Inventory analytics are currently unavailable.
                 </div>
               )}
             </section>
