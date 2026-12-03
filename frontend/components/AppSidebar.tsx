@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -100,20 +101,20 @@ export default function AppSidebar({
     <>
       {/* Brand */}
       <div className="border-b border-border px-5 py-6">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-xl font-semibold text-accent">
-            F
-          </div>
+        <Link href="/" className="flex flex-col items-start gap-2">
+          <Image
+            src="/images/flowmesh-logo.png?v=2"
+            alt="FlowMesh"
+            width={420}
+            height={100}
+            priority
+            unoptimized
+            className="h-auto w-full max-w-[205px] object-contain"
+          />
 
-          <div>
-            <div className="text-lg font-semibold tracking-tight text-foreground">
-              FlowMesh
-            </div>
-
-            <div className="mt-0.5 text-xs text-muted">
-              Distributed Order System
-            </div>
-          </div>
+          <span className="text-xs font-semibold leading-5 text-foreground">
+            Distributed Delivery Management System
+          </span>
         </Link>
       </div>
 
