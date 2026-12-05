@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -74,14 +75,19 @@ export default function LoginPage() {
         {/* Login Card */}
         <div className="bg-surface border border-border rounded-2xl p-7 sm:p-9 shadow-xl">
           {/* Brand */}
-          <div className="flex items-center gap-3 mb-8">
-            <div className="h-11 w-11 rounded-xl bg-accent/15 border border-accent/25 flex items-center justify-center">
-              <span className="text-accent text-xl font-bold">F</span>
-            </div>
-
-            <span className="text-2xl font-semibold tracking-tight">
-              Flow<span className="text-accent">Mesh</span>
-            </span>
+          <div className="mb-8">
+            <Image
+              src="/images/flowmesh-logo.png?v=2"
+              alt="FlowMesh"
+              width={420}
+              height={100}
+              priority
+              unoptimized
+              className="h-auto w-full max-w-[205px] object-contain"
+            />
+            <p className="text-xs font-semibold text-foreground mt-2">
+              Distributed Delivery Management System
+            </p>
           </div>
 
           {/* Heading */}
@@ -102,7 +108,14 @@ export default function LoginPage() {
               onClick={() => handleOAuth("google")}
               className="w-full h-11 rounded-lg border border-border bg-surface-hover hover:border-accent/50 transition flex items-center justify-center gap-3 text-sm font-medium"
             >
-              <span className="font-bold text-base">G</span>
+              <Image
+                src="/images/google.png"
+                alt=""
+                width={20}
+                height={20}
+                unoptimized
+                aria-hidden="true"
+              />
               Continue with Google
             </button>
 
@@ -111,7 +124,14 @@ export default function LoginPage() {
               onClick={() => handleOAuth("github")}
               className="w-full h-11 rounded-lg border border-border bg-surface-hover hover:border-accent/50 transition flex items-center justify-center gap-3 text-sm font-medium"
             >
-              <span className="font-bold text-base">GH</span>
+              <Image
+                src="/images/github.png"
+                alt=""
+                width={20}
+                height={20}
+                unoptimized
+                aria-hidden="true"
+              />
               Continue with GitHub
             </button>
           </div>
