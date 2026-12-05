@@ -405,43 +405,33 @@ export default function Home() {
 
           {/* Main Content */}
           <section className="min-w-0 flex-1">
-            {/* Header */}
-            <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/95 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setMobileMenuOpen(true)}
-                  aria-label="Open navigation menu"
-                  className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-lg text-muted-foreground hover:bg-surface-hover lg:hidden"
-                >
-                  ☰
-                </button>
-
-                <div>
-                  <p className="text-xs text-muted">Operations</p>
-                  <h1 className="mt-0.5 text-lg font-semibold tracking-tight sm:text-xl">
-                    Dashboard
-                  </h1>
-                </div>
-              </div>
-            </header>
-
             {/* Dashboard Content */}
             <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
               {/* Welcome Section */}
               <section className="flex flex-col justify-between gap-5 border-b border-border pb-7 sm:flex-row sm:items-center">
-                <div>
-                  <p className="text-sm font-medium text-accent">
-                    FlowMesh / Overview
-                  </p>
+                <div className="flex items-start gap-3">
+                  <button
+                    onClick={() => setMobileMenuOpen(true)}
+                    aria-label="Open navigation menu"
+                    className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-lg text-muted-foreground transition hover:bg-surface-hover lg:hidden"
+                  >
+                    ☰
+                  </button>
 
-                  <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                    Order & Delivery Operations
-                  </h2>
+                  <div>
+                    <p className="text-sm font-medium text-accent">
+                      FlowMesh / Overview
+                    </p>
 
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                    Monitor orders, inventory reservations, delivery workflows,
-                    and distributed service events from one operations console.
-                  </p>
+                    <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                      Order, Inventory & Delivery Operations
+                    </h2>
+
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+                      Monitor orders, inventory reservations, delivery
+                      workflows, and distributed service events from one system.
+                    </p>
+                  </div>
                 </div>
 
                 <button
