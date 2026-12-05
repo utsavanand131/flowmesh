@@ -73,6 +73,8 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
+  const [pageInput, setPageInput] = useState("1");
+  const [paginationError, setPaginationError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
@@ -142,6 +144,34 @@ export default function OrdersPage() {
   }, [fetchOrders, refreshKey]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  // Keep the page input synchronized with Previous and Next navigation.
+  useEffect(() => {
+    setPageInput(String(page));
+    setPaginationError("");
+  }, [page]);
+
+  function handlePageNavigation(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const requestedPage = Number(pageInput);
+
+    if (
+      pageInput.trim() === "" ||
+      !Number.isInteger(requestedPage) ||
+      requestedPage < 1 ||
+      requestedPage > totalPages
+    ) {
+      setPaginationError(`Enter a page number between 1 and ${totalPages}.`);
+      return;
+    }
+
+    setPaginationError("");
+
+    if (requestedPage !== page) {
+      setPage(requestedPage);
+    }
+  }
 
   return (
     <ProtectedRoute>
@@ -369,33 +399,76 @@ export default function OrdersPage() {
                     </div>
 
                     {/* Pagination */}
-                    <div className="flex flex-col gap-3 border-t border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-xs text-muted-foreground">
-                        Showing {(page - 1) * PAGE_SIZE + 1}–
-                        {Math.min(page * PAGE_SIZE, total)} of {total} orders
-                      </p>
+                    <div className="flex flex-col gap-4 border-t border-border px-5 py-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-xs text-muted-foreground">
+                          Showing {(page - 1) * PAGE_SIZE + 1}–
+                          {Math.min(page * PAGE_SIZE, total)} of {total} orders
+                        </p>
 
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => setPage((current) => current - 1)}
-                          disabled={page <= 1}
-                          className="rounded-md border border-border px-3 py-2 text-xs font-medium transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                          Previous
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            onClick={() => setPage((current) => current - 1)}
+                            disabled={page <= 1 || loading}
+                            className="rounded-md border border-border px-3 py-2 text-xs font-medium transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            Previous
+                          </button>
 
-                        <span className="px-2 text-xs tabular-nums text-muted-foreground">
-                          Page {page} of {totalPages}
-                        </span>
+                          <span className="px-2 text-xs tabular-nums text-muted-foreground">
+                            Page {page} of {totalPages}
+                          </span>
 
-                        <button
-                          onClick={() => setPage((current) => current + 1)}
-                          disabled={page >= totalPages}
-                          className="rounded-md border border-border px-3 py-2 text-xs font-medium transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                          Next
-                        </button>
+                          <button
+                            onClick={() => setPage((current) => current + 1)}
+                            disabled={page >= totalPages || loading}
+                            className="rounded-md border border-border px-3 py-2 text-xs font-medium transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            Next
+                          </button>
+                        </div>
                       </div>
+
+                      <form
+                        onSubmit={handlePageNavigation}
+                        className="flex flex-wrap items-center justify-center gap-2 sm:justify-end"
+                      >
+                        <label
+                          htmlFor="page-number"
+                          className="text-xs text-muted-foreground"
+                        >
+                          Go to page:
+                        </label>
+
+                        <input
+                          id="page-number"
+                          type="number"
+                          min={1}
+                          max={totalPages}
+                          step={1}
+                          value={pageInput}
+                          onChange={(e) => {
+                            setPageInput(e.target.value);
+                            setPaginationError("");
+                          }}
+                          disabled={loading}
+                          className="h-9 w-20 rounded-md border border-border bg-surface-muted px-3 text-center text-sm outline-none focus:border-accent disabled:opacity-50"
+                        />
+
+                        <button
+                          type="submit"
+                          disabled={loading}
+                          className="h-9 rounded-md border border-accent/30 bg-accent/10 px-4 text-xs font-medium text-accent transition hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Go
+                        </button>
+                      </form>
+
+                      {paginationError && (
+                        <p className="text-center text-xs text-danger sm:text-right">
+                          {paginationError}
+                        </p>
+                      )}
                     </div>
                   </>
                 )}
