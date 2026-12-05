@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -75,14 +76,20 @@ export default function RegisterPage() {
         {/* Registration Card */}
         <div className="bg-surface border border-border rounded-2xl p-7 sm:p-9 shadow-xl">
           {/* Brand */}
-          <div className="flex items-center gap-3 mb-8">
-            <div className="h-11 w-11 rounded-xl bg-accent/15 border border-accent/25 flex items-center justify-center">
-              <span className="text-accent text-xl font-bold">F</span>
-            </div>
+          <div className="mb-8">
+            <Image
+              src="/images/flowmesh-logo.png?v=2"
+              alt="FlowMesh"
+              width={420}
+              height={100}
+              priority
+              unoptimized
+              className="h-auto w-full max-w-[205px] object-contain"
+            />
 
-            <span className="text-2xl font-semibold tracking-tight">
-              Flow<span className="text-accent">Mesh</span>
-            </span>
+            <p className="text-xs font-semibold text-foreground mt-2">
+              Distributed Delivery Management System
+            </p>
           </div>
 
           {/* Heading */}
