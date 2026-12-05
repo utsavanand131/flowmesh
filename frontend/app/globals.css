@@ -78,3 +78,26 @@ button {
   background: rgba(107, 166, 160, 0.25);
   color: #ffffff;
 }
+
+/* FlowMesh themed sidebar scrollbar */
+.flowmesh-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+.flowmesh-sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.flowmesh-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.flowmesh-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+
+.flowmesh-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: #0d9488;
+}

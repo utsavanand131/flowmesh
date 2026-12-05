@@ -65,7 +65,6 @@ export default function AppSidebar({
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const isAdmin = user?.role === "ADMIN";
-
   const navigation = isAdmin ? adminNavigation : customerNavigation;
 
   const displayName = user?.name?.trim() || "FlowMesh User";
@@ -98,9 +97,9 @@ export default function AppSidebar({
   }
 
   return (
-    <>
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
       {/* Brand */}
-      <div className="border-b border-border px-5 py-6">
+      <div className="shrink-0 border-b border-border px-5 py-6">
         <Link href="/" className="flex flex-col items-start gap-2">
           <Image
             src="/images/flowmesh-logo.png?v=2"
@@ -119,7 +118,7 @@ export default function AppSidebar({
       </div>
 
       {/* Role-Based Navigation */}
-      <nav className="flex-1 px-3 py-6">
+      <nav className="flowmesh-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 py-6">
         {navigation.map((group) => (
           <div key={group.heading} className="mb-8">
             <div className="mb-3 px-3 text-xs font-medium text-muted">
@@ -155,7 +154,7 @@ export default function AppSidebar({
       </nav>
 
       {/* User Profile */}
-      <div className="border-t border-border px-4 py-4">
+      <div className="shrink-0 border-t border-border px-4 py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-accent/25 bg-accent/10 text-sm font-semibold text-accent">
             {avatarUrl && !avatarFailed ? (
@@ -190,7 +189,7 @@ export default function AppSidebar({
       </div>
 
       {/* Logout */}
-      <div className="border-t border-border px-3 py-4">
+      <div className="shrink-0 border-t border-border px-3 py-4">
         <button
           type="button"
           onClick={handleLogout}
@@ -208,7 +207,7 @@ export default function AppSidebar({
       </div>
 
       {/* System Status */}
-      <div className="border-t border-border px-5 py-5">
+      <div className="shrink-0 border-t border-border px-5 py-5">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="h-2 w-2 rounded-full bg-success" />
           System status
@@ -217,6 +216,6 @@ export default function AppSidebar({
 
         <div className="mt-2 text-xs text-muted">FlowMesh v1.0.0</div>
       </div>
-    </>
+    </div>
   );
 }
