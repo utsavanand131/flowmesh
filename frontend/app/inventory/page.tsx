@@ -7,6 +7,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import { useAuth } from "@/contexts/AuthContext";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const PAGE_SIZE = 10;
 
 interface InventoryItem {
   product_id: string;
@@ -71,6 +72,9 @@ export default function InventoryPage() {
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<InventoryFilter>("ALL");
+  const [page, setPage] = useState(1);
+  const [pageInput, setPageInput] = useState("1");
+  const [paginationError, setPaginationError] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -340,6 +344,51 @@ export default function InventoryPage() {
     });
   }, [inventory, search, filter, summary.lowStockThreshold]);
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredInventory.length / PAGE_SIZE),
+  );
+
+  const paginatedInventory = useMemo(() => {
+    const startIndex = (page - 1) * PAGE_SIZE;
+    return filteredInventory.slice(startIndex, startIndex + PAGE_SIZE);
+  }, [filteredInventory, page]);
+
+  useEffect(() => {
+    setPage(1);
+    setPageInput("1");
+    setPaginationError("");
+  }, [search, filter]);
+
+  useEffect(() => {
+    setPageInput(String(page));
+    setPaginationError("");
+  }, [page]);
+
+  useEffect(() => {
+    if (page > totalPages) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages]);
+
+  function handlePageNavigation(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const requestedPage = Number(pageInput);
+
+    if (
+      !Number.isInteger(requestedPage) ||
+      requestedPage < 1 ||
+      requestedPage > totalPages
+    ) {
+      setPaginationError(`Enter a page number between 1 and ${totalPages}.`);
+      return;
+    }
+
+    setPaginationError("");
+    setPage(requestedPage);
+  }
+
   const selectedInventoryItem = inventory.find(
     (item) => item.product_id === selectedProduct,
   );
@@ -381,24 +430,6 @@ export default function InventoryPage() {
 
           {/* Main Content */}
           <section className="min-w-0 flex-1">
-            {/* Header */}
-            <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-border bg-background/95 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
-              <button
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label="Open navigation menu"
-                className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-lg text-muted-foreground hover:bg-surface-hover lg:hidden"
-              >
-                ☰
-              </button>
-
-              <div>
-                <p className="text-xs text-muted">Operations</p>
-                <h1 className="mt-0.5 text-lg font-semibold tracking-tight sm:text-xl">
-                  Inventory
-                </h1>
-              </div>
-            </header>
-
             <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
               {/* Access Check */}
               {!isAdmin ? (
@@ -412,19 +443,29 @@ export default function InventoryPage() {
                 <>
                   {/* Page Introduction */}
                   <section className="flex flex-col justify-between gap-4 border-b border-border pb-7 sm:flex-row sm:items-end">
-                    <div>
-                      <p className="text-sm font-medium text-accent">
-                        FlowMesh / Operations
-                      </p>
+                    <div className="flex items-start gap-3">
+                      <button
+                        onClick={() => setMobileMenuOpen(true)}
+                        aria-label="Open navigation menu"
+                        className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-lg text-muted-foreground hover:bg-surface-hover lg:hidden"
+                      >
+                        ☰
+                      </button>
 
-                      <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                        Inventory Management
-                      </h2>
+                      <div>
+                        <p className="text-sm font-medium text-accent">
+                          FlowMesh / Operations
+                        </p>
 
-                      <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                        Monitor product availability, identify low-stock items,
-                        and manage inventory levels across the system.
-                      </p>
+                        <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                          Inventory Management
+                        </h2>
+
+                        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+                          Monitor product availability, identify low-stock
+                          items, and manage inventory levels across the system.
+                        </p>
+                      </div>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -646,7 +687,7 @@ export default function InventoryPage() {
                           </thead>
 
                           <tbody className="divide-y divide-border">
-                            {filteredInventory.map((item) => (
+                            {paginatedInventory.map((item) => (
                               <tr
                                 key={item.product_id}
                                 className="transition hover:bg-surface-hover/50"
@@ -669,6 +710,86 @@ export default function InventoryPage() {
                             ))}
                           </tbody>
                         </table>
+                      </div>
+                    )}
+
+                    {!error && !loading && filteredInventory.length > 0 && (
+                      <div className="flex flex-col gap-3 border-t border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-xs text-muted-foreground">
+                          Showing {(page - 1) * PAGE_SIZE + 1}-
+                          {Math.min(page * PAGE_SIZE, filteredInventory.length)}{" "}
+                          of {filteredInventory.length} products
+                        </p>
+
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPage((current) => Math.max(1, current - 1))
+                            }
+                            disabled={page === 1}
+                            className="h-8 rounded-md border border-border px-3 text-xs font-medium transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            Previous
+                          </button>
+
+                          <form
+                            onSubmit={handlePageNavigation}
+                            className="flex items-center gap-2"
+                          >
+                            <label
+                              htmlFor="inventory-page-input"
+                              className="text-xs text-muted-foreground"
+                            >
+                              Page
+                            </label>
+                            <input
+                              id="inventory-page-input"
+                              type="number"
+                              min="1"
+                              max={totalPages}
+                              step="1"
+                              value={pageInput}
+                              onChange={(event) => {
+                                setPageInput(event.target.value);
+                                setPaginationError("");
+                              }}
+                              aria-label="Go to page number"
+                              className="h-8 w-16 rounded-md border border-border bg-background px-2 text-center text-xs tabular-nums outline-none focus:border-accent"
+                            />
+                            <span className="text-xs text-muted-foreground">
+                              of {totalPages}
+                            </span>
+                            <button
+                              type="submit"
+                              className="h-8 rounded-md bg-accent px-3 text-xs font-medium text-white transition hover:opacity-90"
+                            >
+                              Go
+                            </button>
+                          </form>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPage((current) =>
+                                Math.min(totalPages, current + 1),
+                              )
+                            }
+                            disabled={page === totalPages}
+                            className="h-8 rounded-md border border-border px-3 text-xs font-medium transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            Next
+                          </button>
+                        </div>
+
+                        {paginationError && (
+                          <p
+                            role="alert"
+                            className="text-xs text-danger sm:w-full sm:text-right"
+                          >
+                            {paginationError}
+                          </p>
+                        )}
                       </div>
                     )}
                   </section>
