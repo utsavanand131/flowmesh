@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 
 import AppSidebar from "@/components/AppSidebar";
@@ -120,6 +120,8 @@ export default function DeliveriesPage() {
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
+  const [pageInput, setPageInput] = useState("1");
+  const [paginationError, setPaginationError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
@@ -333,6 +335,29 @@ export default function DeliveriesPage() {
   };
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  useEffect(() => {
+    setPageInput(String(page));
+    setPaginationError("");
+  }, [page]);
+
+  const handlePageNavigation = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const requestedPage = Number(pageInput);
+
+    if (
+      !Number.isInteger(requestedPage) ||
+      requestedPage < 1 ||
+      requestedPage > totalPages
+    ) {
+      setPaginationError(`Enter a page number between 1 and ${totalPages}.`);
+      return;
+    }
+
+    setPaginationError("");
+    setPage(requestedPage);
+  };
 
   return (
     <ProtectedRoute>
@@ -675,9 +700,42 @@ export default function DeliveriesPage() {
                             Previous
                           </button>
 
-                          <span className="px-2 text-xs tabular-nums text-muted-foreground">
-                            Page {page} of {totalPages}
-                          </span>
+                          <form
+                            onSubmit={handlePageNavigation}
+                            className="flex items-center gap-2"
+                          >
+                            <label
+                              htmlFor="delivery-page-input"
+                              className="whitespace-nowrap text-xs text-muted-foreground"
+                            >
+                              Page
+                            </label>
+                            <input
+                              id="delivery-page-input"
+                              type="number"
+                              min={1}
+                              max={totalPages}
+                              step={1}
+                              value={pageInput}
+                              onChange={(event) => {
+                                setPageInput(event.target.value);
+                                setPaginationError("");
+                              }}
+                              disabled={loading || updatingDeliveryId !== null}
+                              aria-label="Go to delivery page"
+                              className="h-8 w-16 rounded-md border border-border bg-background px-2 text-center text-xs tabular-nums text-foreground outline-none transition focus:border-accent disabled:cursor-not-allowed disabled:opacity-50"
+                            />
+                            <span className="whitespace-nowrap text-xs text-muted-foreground">
+                              of {totalPages}
+                            </span>
+                            <button
+                              type="submit"
+                              disabled={loading || updatingDeliveryId !== null}
+                              className="rounded-md border border-border px-3 py-2 text-xs font-medium transition hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              Go
+                            </button>
+                          </form>
 
                           <button
                             onClick={() => setPage((current) => current + 1)}
@@ -690,6 +748,14 @@ export default function DeliveriesPage() {
                           </button>
                         </div>
                       </div>
+                      {paginationError && (
+                        <p
+                          role="alert"
+                          className="px-5 pb-4 text-xs text-danger"
+                        >
+                          {paginationError}
+                        </p>
+                      )}
                     </>
                   )}
                 </section>
