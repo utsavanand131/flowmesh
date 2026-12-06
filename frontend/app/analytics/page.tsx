@@ -350,7 +350,16 @@ export default function AnalyticsPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="analytics-page min-h-screen bg-background text-foreground">
+        <style jsx global>{`
+          .analytics-page .flowmesh-sidebar-scroll {
+            scrollbar-width: none;
+          }
+
+          .analytics-page .flowmesh-sidebar-scroll::-webkit-scrollbar {
+            display: none;
+          }
+        `}</style>
         {mobileSidebarOpen && (
           <div className="fixed inset-0 z-40 lg:hidden">
             <button
