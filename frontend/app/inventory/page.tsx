@@ -670,7 +670,7 @@ export default function InventoryPage() {
 
                     {/* Table */}
                     {!error && !loading && filteredInventory.length > 0 && (
-                      <div className="overflow-x-auto">
+                      <div className="flowmesh-table-scroll">
                         <table className="w-full min-w-[650px] text-left text-sm">
                           <thead className="border-b border-border bg-surface-muted/50">
                             <tr className="text-xs text-muted-foreground">

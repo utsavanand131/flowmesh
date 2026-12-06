@@ -327,7 +327,7 @@ export default function OrdersPage() {
 
                 {!error && !loading && orders.length > 0 && (
                   <>
-                    <div className="overflow-x-auto">
+                    <div className="flowmesh-table-scroll">
                       <table className="w-full min-w-[950px] text-left text-sm">
                         <thead className="border-b border-border bg-surface-muted/50">
                           <tr className="text-xs text-muted-foreground">

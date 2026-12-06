@@ -578,7 +578,7 @@ export default function DeliveriesPage() {
                   {/* Delivery Records */}
                   {!error && !loading && deliveries.length > 0 && (
                     <>
-                      <div className="overflow-x-auto">
+                      <div className="flowmesh-table-scroll">
                         <table className="w-full min-w-[1000px] text-left text-sm">
                           <thead className="border-b border-border bg-surface-muted/50">
                             <tr className="text-xs text-muted-foreground">
