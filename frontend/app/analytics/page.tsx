@@ -376,8 +376,8 @@ export default function AnalyticsPage() {
         <main className="min-h-screen lg:pl-[260px]">
           <div className="mx-auto max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
             {/* Page header */}
-            <div className="mb-7 flex items-center justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-3">
+            <div className="mb-8 border-b border-border pb-7">
+              <div className="mb-2 flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileSidebarOpen(true)}
@@ -387,33 +387,29 @@ export default function AnalyticsPage() {
                   <span className="text-lg">☰</span>
                 </button>
 
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                    Operations / Insights
-                  </p>
-
-                  <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                    Operations Analytics
-                  </h1>
-                </div>
+                <p className="text-sm font-medium text-accent">
+                  Operations / Insights
+                </p>
               </div>
 
-              <button
-                type="button"
-                onClick={handleRefresh}
-                disabled={loading}
-                className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
-              >
-                <span className={loading ? "animate-spin" : ""}>↻</span>
-                <span className="hidden sm:inline">
-                  {loading ? "Refreshing..." : "Refresh"}
-                </span>
-              </button>
-            </div>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  Operations Analytics
+                </h1>
 
-            <div className="mb-8">
-              <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-                Track order and delivery performance, monitor completion, and
+                <button
+                  type="button"
+                  onClick={handleRefresh}
+                  disabled={loading}
+                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-semibold text-foreground transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
+                >
+                  <span className={loading ? "animate-spin" : ""}>↻</span>
+                  <span>{loading ? "Refreshing..." : "Refresh"}</span>
+                </button>
+              </div>
+
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
+                Track order, delivery performance, monitor inventory and
                 understand operational trends across FlowMesh.
               </p>
             </div>
@@ -421,7 +417,7 @@ export default function AnalyticsPage() {
             {/* All-time order overview */}
             <section className="mb-9">
               <div className="mb-5">
-                <h2 className="text-lg font-semibold text-foreground">
+                <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                   Order overview
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -485,7 +481,7 @@ export default function AnalyticsPage() {
             {/* Period overview */}
             <section className="mb-9">
               <div className="mb-5">
-                <h2 className="text-lg font-semibold text-foreground">
+                <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                   Period overview
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -551,7 +547,7 @@ export default function AnalyticsPage() {
             <section className="mb-9">
               <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h2 className="text-lg font-semibold text-foreground">
+                  <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                     Daily order trends
                   </h2>
 
@@ -721,7 +717,7 @@ export default function AnalyticsPage() {
             {/* Delivery analytics */}
             <section className="mb-9">
               <div className="mb-5">
-                <h2 className="text-lg font-semibold text-foreground">
+                <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                   Delivery analytics
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -928,13 +924,6 @@ export default function AnalyticsPage() {
                             </LineChart>
                           </ResponsiveContainer>
                         </div>
-
-                        <p className="mt-4 text-xs leading-5 text-muted-foreground">
-                          Backlog represents deliveries created within the
-                          selected period that had not yet been completed by
-                          each date. Average turnaround excludes deliveries
-                          without recorded assignment and delivery timestamps.
-                        </p>
                       </>
                     )}
                   </div>
@@ -949,7 +938,7 @@ export default function AnalyticsPage() {
             {/* Inventory analytics */}
             <section className="mb-9">
               <div className="mb-5">
-                <h2 className="text-lg font-semibold text-foreground">
+                <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                   Inventory analytics
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -998,7 +987,7 @@ export default function AnalyticsPage() {
 
                   {/* Stock movement overview */}
                   <div className="mb-5">
-                    <h3 className="mb-4 text-base font-semibold text-foreground">
+                    <h3 className="mb-4 text-lg font-semibold tracking-tight text-foreground">
                       Stock movement overview
                     </h3>
 
@@ -1192,23 +1181,6 @@ export default function AnalyticsPage() {
                             </LineChart>
                           </ResponsiveContainer>
                         </div>
-
-                        <div className="mt-5 space-y-2 border-t border-border pt-4 text-xs leading-5 text-muted-foreground">
-                          <p>
-                            Low-stock threshold:{" "}
-                            {inventoryAnalytics.low_stock_threshold} units. This
-                            threshold is configurable in the inventory service.
-                          </p>
-                          <p>
-                            Historical movement tracking begins when stock
-                            movement recording was introduced. Earlier inventory
-                            activity is not reconstructed.
-                          </p>
-                          <p>
-                            Adjusted quantities represent total adjustment
-                            magnitude, not net stock increase or decrease.
-                          </p>
-                        </div>
                       </>
                     )}
                   </div>
@@ -1219,13 +1191,6 @@ export default function AnalyticsPage() {
                 </div>
               )}
             </section>
-
-            <footer className="border-t border-border py-5 text-xs text-muted-foreground">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <p>FlowMesh Operations Analytics</p>
-                <p>Reporting period: Last {dateRange} days</p>
-              </div>
-            </footer>
           </div>
         </main>
       </div>
