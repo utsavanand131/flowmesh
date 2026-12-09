@@ -361,8 +361,25 @@ export default function AnalyticsPage() {
           }
 
           @media (min-width: 1024px) {
-            .analytics-page .flowmesh-sidebar-scroll {
-              overflow-y: hidden;
+            .analytics-page .analytics-desktop-sidebar {
+              width: 294px !important;
+              min-width: 294px !important;
+              max-width: 294px !important;
+            }
+
+            .analytics-page
+              .analytics-desktop-sidebar
+              .flowmesh-sidebar-scroll {
+              overflow-y: hidden !important;
+              padding-top: 1rem !important;
+              padding-bottom: 1rem !important;
+            }
+
+            .analytics-page
+              .analytics-desktop-sidebar
+              .flowmesh-sidebar-scroll
+              > div {
+              margin-bottom: 1rem !important;
             }
           }
         `}</style>
@@ -393,7 +410,10 @@ export default function AnalyticsPage() {
           </div>
         )}
 
-        <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[294px] lg:overflow-hidden lg:border-r lg:border-border lg:bg-surface">
+        <div
+          className="analytics-desktop-sidebar hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:overflow-hidden lg:border-r lg:border-border lg:bg-surface"
+          style={{ width: "294px", minWidth: "294px", maxWidth: "294px" }}
+        >
           <AppSidebar activeItem="Analytics" />
         </div>
 
