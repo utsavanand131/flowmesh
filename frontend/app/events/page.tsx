@@ -646,7 +646,19 @@ export default function EventsPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="events-page min-h-screen bg-background text-foreground">
+        <style jsx global>{`
+          @media (min-width: 1024px) {
+            .events-page .flowmesh-sidebar-scroll {
+              overflow-y: hidden;
+              scrollbar-width: none;
+            }
+
+            .events-page .flowmesh-sidebar-scroll::-webkit-scrollbar {
+              display: none;
+            }
+          }
+        `}</style>
         {mobileSidebarOpen && (
           <div className="fixed inset-0 z-40 lg:hidden">
             <button
@@ -664,52 +676,47 @@ export default function EventsPage() {
           </div>
         )}
 
-        <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block">
+        <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[294px]">
           <AppSidebar activeItem="Event Streams" />
         </div>
 
-        <main className="min-h-screen lg:pl-[260px]">
+        <main className="min-h-screen lg:pl-[294px]">
           <div className="mx-auto max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
-            <div className="mb-7 flex items-center justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setMobileSidebarOpen(true)}
-                  className="rounded-lg border border-border p-2 text-foreground hover:bg-surface lg:hidden"
-                  aria-label="Open navigation"
-                >
-                  <span className="text-lg">☰</span>
-                </button>
-
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            <div className="mb-7 flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+              <div className="min-w-0">
+                <div className="mb-3 flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setMobileSidebarOpen(true)}
+                    className="rounded-lg border border-border p-2 text-foreground hover:bg-surface lg:hidden"
+                    aria-label="Open navigation"
+                  >
+                    <span className="text-lg">☰</span>
+                  </button>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
                     System / Monitoring
                   </p>
-                  <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                    Event Streams
-                  </h1>
                 </div>
+
+                <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                  Event Streams
+                </h1>
+                <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
+                  Monitor event activity, Redis stream entries, worker consumer
+                  groups, and events that have been moved to the dead-letter
+                  stream.
+                </p>
               </div>
 
               <button
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing}
-                className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-60 sm:px-4"
+                className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-60 sm:self-end"
               >
                 <span className={refreshing ? "animate-spin" : ""}>↻</span>
-                <span className="hidden sm:inline">
-                  {refreshing ? "Refreshing…" : "Refresh"}
-                </span>
+                <span>{refreshing ? "Refreshing…" : "Refresh"}</span>
               </button>
-            </div>
-
-            <div className="mb-7">
-              <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
-                Monitor event activity, Redis stream entries, worker consumer
-                groups, and events that have been moved to the dead-letter
-                stream.
-              </p>
             </div>
 
             {/* Overview metrics */}
@@ -1388,13 +1395,10 @@ export default function EventsPage() {
             </section>
 
             <footer className="border-t border-border py-5 text-xs text-muted-foreground">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <p>FlowMesh Event Streams</p>
-                <p>
-                  Last overview check:{" "}
-                  {formatDate(streams?.checked_at || overview?.checked_at)}
-                </p>
-              </div>
+              <p>
+                Last overview check:{" "}
+                {formatDate(streams?.checked_at || overview?.checked_at)}
+              </p>
             </footer>
           </div>
         </main>
