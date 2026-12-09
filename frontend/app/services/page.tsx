@@ -267,41 +267,33 @@ export default function ServicesPage() {
 
             {/* Main Content */}
             <section className="min-w-0 flex-1">
-              {/* Header */}
-              <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-border bg-background/95 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
-                <button
-                  onClick={() => setMobileMenuOpen(true)}
-                  aria-label="Open navigation menu"
-                  className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-lg text-muted-foreground hover:bg-surface-hover lg:hidden"
-                >
-                  ☰
-                </button>
-
-                <div>
-                  <p className="text-xs text-muted">System</p>
-                  <h1 className="mt-0.5 text-lg font-semibold tracking-tight sm:text-xl">
-                    Services
-                  </h1>
-                </div>
-              </header>
-
               {/* Services Content */}
               <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
                 {/* Page Introduction */}
                 <section className="flex flex-col justify-between gap-4 border-b border-border pb-7 sm:flex-row sm:items-end">
-                  <div>
-                    <p className="text-sm font-medium text-accent">
-                      FlowMesh / System
-                    </p>
+                  <div className="flex items-start gap-3">
+                    <button
+                      onClick={() => setMobileMenuOpen(true)}
+                      aria-label="Open navigation menu"
+                      className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-lg text-muted-foreground transition hover:bg-surface-hover lg:hidden"
+                    >
+                      ☰
+                    </button>
 
-                    <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                      Service Monitoring
-                    </h2>
+                    <div>
+                      <p className="text-sm font-medium text-accent">
+                        FlowMesh / System
+                      </p>
 
-                    <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                      Monitor the availability of FlowMesh services and
-                      infrastructure dependencies from one place.
-                    </p>
+                      <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                        Service Monitoring
+                      </h2>
+
+                      <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+                        Monitor the availability of FlowMesh services and
+                        infrastructure dependencies from one place.
+                      </p>
+                    </div>
                   </div>
 
                   <button
@@ -317,7 +309,7 @@ export default function ServicesPage() {
                 <section className="rounded-lg border border-border bg-surface p-5 sm:p-6">
                   <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-base font-semibold text-foreground">
                         Overall System Health
                       </p>
 
@@ -401,7 +393,7 @@ export default function ServicesPage() {
                 <section>
                   <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <h3 className="text-base font-semibold">
+                      <h3 className="text-lg font-semibold tracking-tight">
                         Infrastructure Components
                       </h3>
 
@@ -426,7 +418,7 @@ export default function ServicesPage() {
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <h4 className="text-sm font-semibold">
+                              <h4 className="text-base font-semibold tracking-tight">
                                 {service.name}
                               </h4>
 
@@ -459,24 +451,6 @@ export default function ServicesPage() {
                       );
                     })}
                   </div>
-                </section>
-
-                {/* Monitoring Information */}
-                <section className="rounded-lg border border-border bg-surface p-5">
-                  <h3 className="text-sm font-semibold">
-                    Monitoring Information
-                  </h3>
-
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    Health checks are performed by the FlowMesh API Gateway.
-                    gRPC services are checked for channel connectivity,
-                    PostgreSQL is checked with a database query, and Redis is
-                    checked using its PING command.
-                  </p>
-
-                  <p className="mt-3 text-xs text-muted">
-                    Statuses update whenever you refresh this page.
-                  </p>
                 </section>
               </div>
             </section>
