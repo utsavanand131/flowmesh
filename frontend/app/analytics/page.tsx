@@ -369,11 +369,20 @@ export default function AnalyticsPage() {
               className="absolute inset-0 bg-black/60"
             />
 
-            <div className="relative z-10 h-full w-[280px]">
+            <div className="relative z-10 h-full w-[280px] max-w-[85vw] border-r border-border bg-surface shadow-2xl">
               <AppSidebar
                 activeItem="Analytics"
                 onNavigate={() => setMobileSidebarOpen(false)}
               />
+
+              <button
+                type="button"
+                aria-label="Close navigation"
+                onClick={() => setMobileSidebarOpen(false)}
+                className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition hover:bg-surface-hover"
+              >
+                ×
+              </button>
             </div>
           </div>
         )}
