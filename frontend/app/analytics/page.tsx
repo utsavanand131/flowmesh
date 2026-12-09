@@ -359,6 +359,12 @@ export default function AnalyticsPage() {
           .analytics-page .flowmesh-sidebar-scroll::-webkit-scrollbar {
             display: none;
           }
+
+          @media (min-width: 1024px) {
+            .analytics-page .flowmesh-sidebar-scroll {
+              overflow-y: hidden;
+            }
+          }
         `}</style>
         {mobileSidebarOpen && (
           <div className="fixed inset-0 z-40 lg:hidden">
@@ -387,11 +393,11 @@ export default function AnalyticsPage() {
           </div>
         )}
 
-        <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block">
+        <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[294px] lg:overflow-hidden lg:border-r lg:border-border lg:bg-surface">
           <AppSidebar activeItem="Analytics" />
         </div>
 
-        <main className="min-h-screen lg:pl-[260px]">
+        <main className="min-h-screen lg:pl-[294px]">
           <div className="mx-auto max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
             {/* Page header */}
             <div className="mb-8 border-b border-border pb-7">
