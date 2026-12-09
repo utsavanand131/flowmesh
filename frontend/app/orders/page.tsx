@@ -179,7 +179,7 @@ export default function OrdersPage() {
         <div className="flex min-h-screen">
           {/* Desktop Sidebar */}
           <aside className="hidden w-60 shrink-0 border-r border-border bg-surface lg:flex lg:flex-col">
-            <AppSidebar activeItem="Orders" />
+            <AppSidebar activeItem="All Orders" />
           </aside>
 
           {/* Mobile Navigation */}
@@ -201,7 +201,7 @@ export default function OrdersPage() {
                 </button>
 
                 <AppSidebar
-                  activeItem="Orders"
+                  activeItem="All Orders"
                   onNavigate={() => setMobileMenuOpen(false)}
                 />
               </aside>
