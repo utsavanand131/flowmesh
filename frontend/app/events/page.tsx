@@ -676,8 +676,8 @@ export default function EventsPage() {
           </div>
         )}
 
-        <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[294px]">
-          <AppSidebar activeItem="Event Streams" />
+        <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[294px] border-r border-border bg-surface">
+          <AppSidebar activeItem="Event Streams" compact />
         </div>
 
         <main className="min-h-screen lg:pl-[294px]">
