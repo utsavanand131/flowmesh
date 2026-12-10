@@ -667,7 +667,7 @@ export default function EventsPage() {
               onClick={() => setMobileSidebarOpen(false)}
               className="absolute inset-0 bg-black/60"
             />
-            <div className="relative z-10 h-full w-[280px]">
+            <div className="relative z-10 h-full w-[280px] border-r border-border bg-surface shadow-xl">
               <AppSidebar
                 activeItem="Event Streams"
                 onNavigate={() => setMobileSidebarOpen(false)}
@@ -676,7 +676,7 @@ export default function EventsPage() {
           </div>
         )}
 
-        <div className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[294px] border-r border-border bg-surface">
+        <div className="hidden border-r border-border bg-surface lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[294px]">
           <AppSidebar activeItem="Event Streams" compact />
         </div>
 
