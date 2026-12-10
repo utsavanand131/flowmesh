@@ -20,6 +20,7 @@ interface NavigationGroup {
 interface AppSidebarProps {
   activeItem: string;
   onNavigate?: () => void;
+  compact?: boolean;
 }
 
 const customerNavigation: NavigationGroup[] = [
@@ -56,6 +57,7 @@ const adminNavigation: NavigationGroup[] = [
 export default function AppSidebar({
   activeItem,
   onNavigate,
+  compact = false,
 }: AppSidebarProps) {
   const { user, logout } = useAuth();
   const router = useRouter();
@@ -99,7 +101,11 @@ export default function AppSidebar({
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
       {/* Brand */}
-      <div className="shrink-0 border-b border-border px-5 py-6">
+      <div
+        className={`shrink-0 border-b border-border ${
+          compact ? "px-4 py-4" : "px-5 py-6"
+        }`}
+      >
         <Link href="/" className="flex flex-col items-start gap-2">
           <Image
             src="/images/flowmesh-logo.png?v=2"
@@ -108,24 +114,38 @@ export default function AppSidebar({
             height={100}
             priority
             unoptimized
-            className="h-auto w-full max-w-[205px] object-contain"
+            className={`h-auto w-full object-contain ${
+              compact ? "max-w-[180px]" : "max-w-[205px]"
+            }`}
           />
 
-          <span className="text-xs font-semibold leading-5 text-foreground">
+          <span
+            className={`font-semibold text-foreground ${
+              compact ? "text-[11px] leading-4" : "text-xs leading-5"
+            }`}
+          >
             Distributed Delivery Management System
           </span>
         </Link>
       </div>
 
       {/* Role-Based Navigation */}
-      <nav className="flowmesh-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 py-6">
+      <nav
+        className={`flowmesh-sidebar-scroll min-h-0 flex-1 overflow-y-auto ${
+          compact ? "px-2 py-3" : "px-3 py-6"
+        }`}
+      >
         {navigation.map((group) => (
-          <div key={group.heading} className="mb-8">
-            <div className="mb-3 px-3 text-xs font-medium text-muted">
+          <div key={group.heading} className={compact ? "mb-4" : "mb-8"}>
+            <div
+              className={`px-3 font-medium text-muted ${
+                compact ? "mb-1.5 text-[11px]" : "mb-3 text-xs"
+              }`}
+            >
               {group.heading}
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {group.items.map((item) => {
                 const active = item.label === activeItem;
 
@@ -134,7 +154,9 @@ export default function AppSidebar({
                     key={item.label}
                     href={item.href}
                     onClick={onNavigate}
-                    className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm transition ${
+                    className={`flex w-full items-center gap-3 rounded-md px-3 text-left text-sm transition ${
+                      compact ? "py-2" : "py-2.5"
+                    } ${
                       active
                         ? "bg-accent/10 font-medium text-accent"
                         : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
@@ -143,7 +165,6 @@ export default function AppSidebar({
                     <span className="w-5 text-center text-base">
                       {item.icon}
                     </span>
-
                     {item.label}
                   </Link>
                 );
@@ -154,9 +175,17 @@ export default function AppSidebar({
       </nav>
 
       {/* User Profile */}
-      <div className="shrink-0 border-t border-border px-4 py-4">
+      <div
+        className={`shrink-0 border-t border-border ${
+          compact ? "px-3 py-3" : "px-4 py-4"
+        }`}
+      >
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-accent/25 bg-accent/10 text-sm font-semibold text-accent">
+          <div
+            className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-accent/25 bg-accent/10 font-semibold text-accent ${
+              compact ? "h-9 w-9 text-xs" : "h-10 w-10 text-sm"
+            }`}
+          >
             {avatarUrl && !avatarFailed ? (
               <img
                 src={avatarUrl}
@@ -174,14 +203,13 @@ export default function AppSidebar({
             <p className="truncate text-sm font-medium text-foreground">
               {displayName}
             </p>
-
             <p className="truncate text-xs text-muted">
               {user?.email ?? "No email available"}
             </p>
           </div>
         </div>
 
-        <div className="mt-3">
+        <div className={compact ? "mt-2" : "mt-3"}>
           <span className="inline-flex rounded-md border border-accent/20 bg-accent/10 px-2 py-1 text-[10px] font-semibold tracking-wide text-accent">
             {user?.role ?? "USER"}
           </span>
@@ -189,15 +217,20 @@ export default function AppSidebar({
       </div>
 
       {/* Logout */}
-      <div className="shrink-0 border-t border-border px-3 py-4">
+      <div
+        className={`shrink-0 border-t border-border ${
+          compact ? "px-2 py-2" : "px-3 py-4"
+        }`}
+      >
         <button
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-muted-foreground transition hover:bg-danger/10 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60"
+          className={`flex w-full items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition hover:bg-danger/10 hover:text-danger disabled:cursor-not-allowed disabled:opacity-60 ${
+            compact ? "py-2" : "py-2.5"
+          }`}
         >
           <span className="w-5 text-center text-base">↪</span>
-
           {loggingOut ? "Signing out..." : "Logout"}
         </button>
 
@@ -207,13 +240,16 @@ export default function AppSidebar({
       </div>
 
       {/* System Status */}
-      <div className="shrink-0 border-t border-border px-5 py-5">
+      <div
+        className={`shrink-0 border-t border-border ${
+          compact ? "px-4 py-3" : "px-5 py-5"
+        }`}
+      >
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="h-2 w-2 rounded-full bg-success" />
           System status
           <span className="ml-auto text-success">Online</span>
         </div>
-
         <div className="mt-2 text-xs text-muted">FlowMesh v1.0.0</div>
       </div>
     </div>

@@ -367,19 +367,49 @@ export default function AnalyticsPage() {
               max-width: 294px !important;
             }
 
+            /* Keep the full navigation visible at normal browser zoom. */
             .analytics-page
               .analytics-desktop-sidebar
               .flowmesh-sidebar-scroll {
               overflow-y: hidden !important;
-              padding-top: 1rem !important;
-              padding-bottom: 1rem !important;
+              padding-top: 0.5rem !important;
+              padding-bottom: 0.5rem !important;
             }
 
             .analytics-page
               .analytics-desktop-sidebar
               .flowmesh-sidebar-scroll
               > div {
-              margin-bottom: 1rem !important;
+              margin-top: 0.5rem !important;
+              margin-bottom: 0.5rem !important;
+            }
+
+            .analytics-page
+              .analytics-desktop-sidebar
+              .flowmesh-sidebar-scroll
+              a,
+            .analytics-page
+              .analytics-desktop-sidebar
+              .flowmesh-sidebar-scroll
+              button {
+              min-height: 2.25rem !important;
+              padding-top: 0.5rem !important;
+              padding-bottom: 0.5rem !important;
+            }
+
+            .analytics-page
+              .analytics-desktop-sidebar
+              .flowmesh-sidebar-scroll
+              .space-y-1
+              > :not([hidden])
+              ~ :not([hidden]),
+            .analytics-page
+              .analytics-desktop-sidebar
+              .flowmesh-sidebar-scroll
+              .space-y-2
+              > :not([hidden])
+              ~ :not([hidden]) {
+              margin-top: 0.25rem !important;
             }
           }
         `}</style>
@@ -414,7 +444,7 @@ export default function AnalyticsPage() {
           className="analytics-desktop-sidebar hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:overflow-hidden lg:border-r lg:border-border lg:bg-surface"
           style={{ width: "294px", minWidth: "294px", maxWidth: "294px" }}
         >
-          <AppSidebar activeItem="Analytics" />
+          <AppSidebar activeItem="Analytics" compact />
         </div>
 
         <main className="min-h-screen lg:pl-[294px]">
