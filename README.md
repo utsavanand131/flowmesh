@@ -6,6 +6,76 @@ FlowMesh is a backend-focused microservices project built with Python, FastAPI, 
 
 The project focuses on building a resilient backend with reliable event delivery, idempotent processing, retry handling, dead-letter queues, graceful worker shutdown, structured logging, and operational metrics.
 
+## Screenshots
+
+### Dashboard
+
+![FlowMesh Dashboard](docs/screenshots/dashboard.png)
+
+### Operations
+
+**Orders**
+
+![Orders Management](docs/screenshots/orders.png)
+
+**Deliveries**
+
+![Delivery Management](docs/screenshots/deliveries.png)
+
+**Inventory**
+
+![Inventory Management](docs/screenshots/inventory.png)
+
+**Services Monitoring**
+
+![Services Monitoring](docs/screenshots/services.png)
+
+### Analytics
+
+<details>
+<summary>View analytics screenshots</summary>
+
+**Analytics Overview**
+
+![Analytics Overview](docs/screenshots/analytics-overview.png)
+
+**Order Analytics**
+
+![Order Analytics](docs/screenshots/order-analytics.png)
+
+**Delivery Analytics**
+
+![Delivery Analytics](docs/screenshots/delivery-analytics.png)
+
+**Inventory Analytics**
+
+![Inventory Analytics](docs/screenshots/inventory-analytics.png)
+
+</details>
+
+### Event Streams Monitoring
+
+<details>
+<summary>View event streams screenshots</summary>
+
+**Worker Metrics**
+
+![Worker Metrics](docs/screenshots/events-worker-metrics.png)
+
+**Redis Streams**
+
+![Redis Streams](docs/screenshots/events-redis-streams.png)
+
+**Consumer Groups**
+
+![Consumer Groups](docs/screenshots/events-consumer-groups.png)
+
+**Dead Letter Events**
+
+![Dead Letter Events](docs/screenshots/events-dead-letters.png)
+
+</details>
+
 ## Key Features
 
 - **Microservices Architecture:** Separate Order, Inventory, and Delivery services.
@@ -24,18 +94,19 @@ The project focuses on building a resilient backend with reliable event delivery
 
 ## Technology Stack
 
-| Category            | Technologies                      |
-| ------------------- | --------------------------------- |
-| Language            | Python                            |
-| API Framework       | FastAPI                           |
-| RPC Communication   | gRPC, Protocol Buffers            |
-| Database            | PostgreSQL                        |
-| ORM                 | SQLAlchemy                        |
-| Database Migrations | Alembic                           |
-| Message Streaming   | Redis Streams                     |
-| Containerization    | Docker, Docker Compose            |
-| Testing             | Pytest                            |
-| Frontend (planned)  | Next.js, TypeScript, Tailwind CSS |
+| Category            | Technologies                                      |
+| ------------------- | ------------------------------------------------- |
+| Language            | Python                                            |
+| API Framework       | FastAPI                                           |
+| RPC Communication   | gRPC, Protocol Buffers                            |
+| Database            | PostgreSQL                                        |
+| ORM                 | SQLAlchemy                                        |
+| Database Migrations | Alembic                                           |
+| Message Streaming   | Redis Streams                                     |
+| Containerization    | Docker, Docker Compose                            |
+| Testing             | Pytest                                            |
+| Frontend            | Next.js 16, React 19, TypeScript, Tailwind CSS v4 |
+| Charts              | Recharts                                          |
 
 ## Architecture Overview
 
@@ -90,7 +161,7 @@ flowchart TB
 ```text
 flowmesh/
 │
-├── frontend/                     # Next.js frontend (initial setup)
+├── frontend/                     # Next.js frontend
 │
 ├── gateway/
 │   └── app/
@@ -485,19 +556,17 @@ The test suite covers:
 
 ### Frontend
 
-- [ ] Next.js frontend implementation
-- [ ] API integration
-- [ ] Dashboard and user interface
-
-The frontend directory currently contains the initial Next.js setup. Frontend development is planned for a later stage.
-
-## Future Improvements
-
-- Build the Next.js frontend and integrate it with the API Gateway.
-- Add monitoring dashboards for worker metrics.
-- Improve deployment and container orchestration.
-- Add integration and end-to-end testing.
-- Introduce production-ready observability and health monitoring.
+- [x] Next.js frontend implementation
+- [x] API Gateway integration
+- [x] Google and GitHub OAuth authentication
+- [x] Dashboard and user interface
+- [x] Order management
+- [x] Delivery management
+- [x] Inventory management
+- [x] Order, delivery, and inventory analytics
+- [x] Service health monitoring
+- [x] Redis Streams and consumer group monitoring
+- [x] Worker metrics and dead-letter event monitoring
 
 ## License
 
